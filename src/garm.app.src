@@ -19,7 +19,8 @@
     jose,
     cache,
     hackney,
-    jesse
+    jesse,
+    throttle
    ]},
   {env,[]},
   {modules, []},

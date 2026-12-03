@@ -41,16 +41,20 @@ start(DomainKey, OperationsCfg) ->
 				domain => DomainKey}),
 	F = fun(Operation) ->
 				[{OperationID, OperationCfg}] = maps:to_list(Operation),
+				
+				MsgPSec = maps:get(<<"msg_per_sec">>, OperationCfg, 1000),
 				Timeout = maps:get(<<"timeout">>, OperationCfg, 60000),
 				MaxConnections = maps:get(<<"max_connections">>, OperationCfg, 100),
 				Options = [{timeout, Timeout}, {max_connections, MaxConnections}],
+				
 				ok = hackney_pool:start_pool(OperationID, Options),
+				throttle:setup(OperationID, MsgPSec, per_second),
+
 				?LOG_NOTICE(#{description => <<"HTTP reverse proxy [pool: ", OperationID/binary, "] was started">>,
 										domain => DomainKey, operation_id => OperationID,
-										timeout => Timeout, max_connections => MaxConnections})
+										timeout => Timeout, max_connections => MaxConnections, msg_per_sec => MsgPSec})
 		end,
 	lists:foreach(F, OperationsCfg).
-	%maps:foreach(F, OperationsCfg).
 
 %% -----------------------------------------------------------------------------
 %% @doc
